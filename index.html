@@ -57,52 +57,97 @@ h2{margin:6px 0;font-size:24px}
 
 <script>
 /* ===== SOZLAMALAR ===== */
-var URL_API='https://text.pollinations.ai/openai'; // bepul, kalitsiz
-var MODEL='openai';
-var KEY='';  // kuchliroq model uchun: URL_API ni 'https://gen.pollinations.ai/v1/chat/completions' qiling va kalit yozing.
-             // DIQQAT: kalitni GitHub ga ochiq joylamang!
+var KEY=''; // ixtiyoriy: o'z kalitingiz (enter.pollinations.ai). Ochiq GitHub ga kalit yozmang!
+var PROVIDERS=[
+ {url:'https://text.pollinations.ai/openai',model:'openai'},
+ {url:'https://text.pollinations.ai/openai',model:''},
+ {url:'https://gen.pollinations.ai/v1/chat/completions',model:'openai'}
+];
+if(KEY)PROVIDERS.unshift({url:'https://gen.pollinations.ai/v1/chat/completions',model:'openai',key:KEY});
 
 var SYS="You are WX AI, a friendly personal voice assistant. Reply ONLY in the language of the user's last message: Uzbek, Russian or English. "+
 "Uzbek must be natural, fluent, grammatically correct modern Uzbek in Latin script (use o', g', sh, ch), never word-by-word translation, no unnecessary Russian words. "+
 "Russian must be natural and correct. English must be clear and natural. "+
 "Answers are spoken aloud, so keep them short (1-4 sentences) unless the user asks for detail. No markdown, no lists symbols, no emojis. "+
+"You have no internet access, so you cannot know live weather, news or prices: say so honestly instead of guessing. "+
 "If asked who you are, say you are WX AI, a personal AI assistant.";
 
 var UI={
  uz:{start:"🎙️ GAPIRISH",listen:"🎧 TINGLAYAPMAN...",stop:"⏹ TO'XTATISH",think:"O'ylayapman...",ph:"Yoki shu yerga yozing...",
   mic:"Mikrofonga ruxsat yo'q. Sayt https orqali ochilgan bo'lishi va brauzerda mikrofon yoqilgan bo'lishi kerak.",
   nolang:"Bu qurilma o'zbekcha ovozni tanimaydi. Pastdagi maydonga yozing.",nosp:"Ovoz eshitilmadi. Qayta urinib ko'ring.",
-  rate:"So'rovlar ko'p. Bir necha soniyadan keyin qayta urinib ko'ring.",net:"Aloqa xatosi. Internetni tekshiring.",hi:"Tilni tanlang va gaplashing."},
+  rate:"So'rovlar ko'p. Bir necha soniyadan keyin qayta urinib ko'ring.",net:"Aloqa xatosi. Internetni tekshiring.",
+  hi:"Tilni tanlang va gaplashing.",wait:"Band, biroz kutaman..."},
  ru:{start:"🎙️ ГОВОРИТЬ",listen:"🎧 СЛУШАЮ...",stop:"⏹ СТОП",think:"Думаю...",ph:"Или напишите здесь...",
   mic:"Нет доступа к микрофону. Откройте сайт по https и разрешите микрофон в браузере.",
   nolang:"Это устройство не распознаёт речь на этом языке. Напишите в поле ниже.",nosp:"Голос не слышен. Попробуйте ещё раз.",
-  rate:"Слишком много запросов. Подождите несколько секунд.",net:"Ошибка сети. Проверьте интернет.",hi:"Выберите язык и говорите."},
+  rate:"Слишком много запросов. Подождите несколько секунд.",net:"Ошибка сети. Проверьте интернет.",
+  hi:"Выберите язык и говорите.",wait:"Занято, жду немного..."},
  en:{start:"🎙️ START TALKING",listen:"🎧 LISTENING...",stop:"⏹ STOP",think:"Thinking...",ph:"Or type here...",
   mic:"Microphone is blocked. Open the site over https and allow the microphone in your browser.",
   nolang:"This device can't recognize speech in this language. Type below instead.",nosp:"I didn't hear anything. Try again.",
-  rate:"Too many requests. Please wait a few seconds.",net:"Network error. Check your internet.",hi:"Choose a language and talk to me."}
+  rate:"Too many requests. Please wait a few seconds.",net:"Network error. Check your internet.",
+  hi:"Choose a language and talk to me.",wait:"Busy, waiting a moment..."}
 };
 var NAMES={uz:'Uzbek',ru:'Russian',en:'English'};
 var LANGS={uz:'uz-UZ',ru:'ru-RU',en:'en-US'};
 
+/* ===== SANA VA VAQT ===== */
+var D={
+ uz:{wd:["yakshanba","dushanba","seshanba","chorshanba","payshanba","juma","shanba"],
+     mo:["yanvar","fevral","mart","aprel","may","iyun","iyul","avgust","sentabr","oktabr","noyabr","dekabr"]},
+ ru:{wd:["воскресенье","понедельник","вторник","среда","четверг","пятница","суббота"],
+     mo:["января","февраля","марта","апреля","мая","июня","июля","августа","сентября","октября","ноября","декабря"]},
+ en:{wd:["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],
+     mo:["January","February","March","April","May","June","July","August","September","October","November","December"]}
+};
+function two(n){return (n<10?'0':'')+n}
+function dateText(l){
+ var d=new Date(),w=d.getDay(),m=d.getMonth(),n=d.getDate(),y=d.getFullYear();
+ if(l=='uz')return 'Bugun '+y+'-yil '+n+'-'+D.uz.mo[m]+', '+D.uz.wd[w]+'.';
+ if(l=='ru')return 'Сегодня '+D.ru.wd[w]+', '+n+' '+D.ru.mo[m]+' '+y+' года.';
+ return 'Today is '+D.en.wd[w]+', '+D.en.mo[m]+' '+n+', '+y+'.';
+}
+function timeText(l){
+ var d=new Date(),t=two(d.getHours())+':'+two(d.getMinutes());
+ return l=='uz'?'Hozir soat '+t+'.':l=='ru'?'Сейчас '+t+'.':"It's "+t+" right now.";
+}
+function localAnswer(q){
+ var s=q.toLowerCase().replace(/[‘’ʻʼ`´]/g,"'");
+ var T={
+  uz:[/soat necha|hozir soat|vaqt necha|soat nechi/,/bugun.*(kun|sana|hafta|necha)|qanday kun|qanaqa kun|nima kun|qaysi kun|sana qanday|bugungi sana|kun qanday/],
+  ru:[/который час|сколько времени|сколько сейчас времени|сколько часов/,/какой.*день|какое.*число|какая.*дата|какое сегодня|сегодня.*(число|дата|день недели)/],
+  en:[/what time|time is it|current time|time now/,/what day|today'?s date|date today|what'?s the date|what is the date|day is it|day today|today'?s day/]
+ };
+ for(var l in T){
+  if(T[l][0].test(s))return{t:timeText(l),l:l};
+  if(T[l][1].test(s))return{t:dateText(l),l:l};
+ }
+ return null;
+}
+function sys(){
+ var d=new Date();
+ return SYS+" The user's current local date and time: "+D.en.wd[d.getDay()]+", "+d.getDate()+" "+D.en.mo[d.getMonth()]+" "+d.getFullYear()+", "+two(d.getHours())+":"+two(d.getMinutes())+". Use it when asked about date, day or time. If the user's language is unclear, use "+NAMES[cur]+".";
+}
+
 /* ===== ELEMENTLAR ===== */
 var $=function(i){return document.getElementById(i)};
 var talk=$('talk'),statusEl=$('status'),msgEl=$('message'),chat=$('chat'),orb=$('orb'),txt=$('txt');
-var cur='uz',mode='idle',hist=[],tk=0,rec=null,heard='',err='',voices=[];
+var cur='uz',mode='idle',hist=[],tk=0,rec=null,heard='',err='',voices=[],lastReq=0;
 var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 var player=new Audio();
 var SIL="data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=";
 var unlocked=0;
+var sleep=function(s){return new Promise(function(r){setTimeout(r,s*1000)})};
 
 function loadV(){try{voices=speechSynthesis.getVoices()}catch(e){}}
 if('speechSynthesis' in window){loadV();speechSynthesis.onvoiceschanged=loadV}
 
-function unlock(){ // iPhone/Safari: ovozni birinchi bosishda "ochib" qo'yish kerak
+function unlock(){
  if(unlocked)return;unlocked=1;
  try{player.src=SIL;player.play().catch(function(){});
  var u=new SpeechSynthesisUtterance('');u.volume=0;speechSynthesis.speak(u)}catch(e){}
 }
-
 function setMode(m){
  mode=m;orb.className='orb '+(m=='idle'?'':m);
  var u=UI[cur];
@@ -119,7 +164,7 @@ document.querySelectorAll('#chips button').forEach(function(b){
  };
 });
 
-/* ===== TIL ANIQLASH (javob tili) ===== */
+/* ===== TIL ANIQLASH ===== */
 function detect(t){
  if(/[\u0400-\u04FF]/.test(t))return 'ru';
  var s=t.toLowerCase().replace(/[‘’ʻʼ`´]/g,"'");
@@ -148,7 +193,7 @@ function stopSpeak(){
  tk++;try{speechSynthesis.cancel()}catch(e){}
  try{player.pause()}catch(e){}
 }
-function playG(parts,l){ // o'zbek ovozi qurilmada bo'lmasa
+function playG(parts,l){
  setMode('speak');var i=0,my=tk;
  (function next(){
   if(my!==tk)return;
@@ -176,24 +221,36 @@ function speak(text,l){
  })();
 }
 
-/* ===== AI SO'ROVI ===== */
-async function call(useModel){
- var body={messages:[{role:'system',content:SYS+" If the user's language is unclear, use "+NAMES[cur]+"."}].concat(hist.slice(-12)),temperature:0.7};
- if(useModel&&MODEL)body.model=MODEL;
- var h={'Content-Type':'application/json'};if(KEY)h.Authorization='Bearer '+KEY;
+/* ===== AI SO'ROVI (bir nechta manzil + avtomatik kutish) ===== */
+async function call(p){
+ var body={messages:[{role:'system',content:sys()}].concat(hist.slice(-10)),temperature:0.7};
+ if(p.model)body.model=p.model;
+ var h={'Content-Type':'application/json'};if(p.key)h.Authorization='Bearer '+p.key;
  var c=new AbortController(),tm=setTimeout(function(){c.abort()},45000);
  try{
-  var r=await fetch(URL_API,{method:'POST',headers:h,body:JSON.stringify(body),signal:c.signal});
+  var r=await fetch(p.url,{method:'POST',headers:h,body:JSON.stringify(body),signal:c.signal});
   var raw=await r.text();
-  if(r.status==402||r.status==429)throw new Error('RATE');
+  if(r.status==402||r.status==429){
+   var er=new Error('RATE');er.wait=parseInt(r.headers.get('Retry-After'))||6;throw er;
+  }
   if(!r.ok)throw new Error('HTTP '+r.status);
   var d;try{d=JSON.parse(raw)}catch(e){return raw}
   return d.choices[0].message.content;
  }finally{clearTimeout(tm)}
 }
 async function chatAPI(){
- try{return await call(true)}
- catch(e){if(e.message=='RATE')throw e;return await call(false)}
+ var wait=0,sawRate=false;
+ for(var round=0;round<3;round++){
+  for(var i=0;i<PROVIDERS.length;i++){
+   var gap=Date.now()-lastReq;
+   if(gap<2500)await sleep((2500-gap)/1000);
+   lastReq=Date.now();
+   try{return await call(PROVIDERS[i])}
+   catch(e){if(e.message=='RATE'){sawRate=true;wait=Math.max(wait,e.wait||6)}}
+  }
+  if(round<2){msgEl.textContent=UI[cur].wait;await sleep(Math.min(wait||6,12))}
+ }
+ throw new Error(sawRate?'RATE':'NET');
 }
 function addB(who,t){
  chat.style.display='block';
@@ -201,7 +258,13 @@ function addB(who,t){
  chat.appendChild(d);chat.scrollTop=chat.scrollHeight;
 }
 async function ask(q){
+ if(mode=='think')return;
  stopSpeak();addB('me',q);hist.push({role:'user',content:q});
+ var la=localAnswer(q);
+ if(la){
+  hist.push({role:'assistant',content:la.t});addB('ai',la.t);
+  statusEl.textContent='WX AI';msgEl.textContent=la.t;speak(la.t,la.l);return;
+ }
  setMode('think');statusEl.textContent=UI[cur].think;msgEl.textContent=q;
  try{
   var a=(await chatAPI()).replace(/\n{3,}/g,'\n\n').trim();
@@ -224,7 +287,7 @@ function listen(){
  rec.onresult=function(e){var t='';for(var i=0;i<e.results.length;i++)t+=e.results[i][0].transcript;heard=t;msgEl.textContent=t};
  rec.onerror=function(e){err=e.error};
  rec.onend=function(){
-  if(heard.trim()){ask(heard.trim());return}
+  if(heard.trim()){setMode('idle');ask(heard.trim());return}
   setMode('idle');statusEl.textContent='WX AI';
   msgEl.textContent=(err=='not-allowed'||err=='service-not-allowed')?u.mic:(err=='language-not-supported')?u.nolang:u.nosp;
  };
