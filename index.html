@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<title>WX AI</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100vh;background:radial-gradient(circle at 50% 25%,#0a2a55 0,#050810 62%);color:#fff;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;display:flex;justify-content:center}
+.app{width:100%;max-width:520px;padding:22px 16px 30px;text-align:center}
+.logo{font-size:42px;font-weight:800;letter-spacing:6px;color:#19d3ff}
+h1{margin:2px 0;font-size:32px;letter-spacing:6px}
+.sub{margin:0;font-size:11px;letter-spacing:4px;color:#6f8fb5}
+.orb{width:180px;height:180px;margin:26px auto 18px;border-radius:50%;background:radial-gradient(circle,#19b6ff 0,#0b4fa0 55%,#0a2a66 100%);box-shadow:0 0 60px #0a8fe0aa;display:flex;align-items:center;justify-content:center}
+.orb div{width:130px;height:130px;border-radius:50%;border:3px solid #8fe9ff;display:flex;align-items:center;justify-content:center;font-size:42px;font-weight:800;letter-spacing:3px}
+.orb.listen{animation:p 1s infinite;box-shadow:0 0 80px #19ff9acc}
+.orb.think{animation:p 1.6s infinite;box-shadow:0 0 80px #ffc619cc}
+.orb.speak{animation:p .7s infinite}
+@keyframes p{50%{transform:scale(1.08)}}
+h2{margin:6px 0;font-size:24px}
+#message{margin:6px 0 14px;color:#8fb0d8;font-size:17px;line-height:1.4;min-height:48px}
+.chips{display:flex;gap:8px;justify-content:center;margin-bottom:14px}
+.chips button{background:#0a1d3a;border:1px solid #1b4f8f;color:#8fb0d8;padding:8px 14px;border-radius:20px;font-weight:700;font-size:13px}
+.chips button.on{background:#19b6ff;color:#041224;border-color:#19b6ff}
+#talk{background:#0b3a72;border:2px solid #19d3ff;color:#fff;font-weight:800;font-size:17px;letter-spacing:1px;padding:16px 34px;border-radius:40px;box-shadow:0 0 25px #19d3ff77;width:100%;max-width:340px}
+.row{display:flex;gap:8px;margin:16px 0}
+.row input{flex:1;background:#08162d;border:1px solid #1b4f8f;color:#fff;border-radius:14px;padding:13px;font-size:16px;outline:none}
+.row button{background:#19b6ff;border:0;color:#041224;font-size:20px;font-weight:800;border-radius:14px;width:54px}
+.chat{background:#06142a;border:1px solid #123a6b;border-radius:18px;padding:12px;text-align:left;max-height:280px;overflow:auto;display:none}
+.b{margin:6px 0;padding:10px 13px;border-radius:14px;font-size:15px;line-height:1.45;white-space:pre-wrap}
+.me{background:#0d3d78;margin-left:30px}
+.ai{background:#0a2447;margin-right:30px}
+.foot{margin-top:22px;font-size:11px;letter-spacing:4px;color:#46648d}
+</style>
+</head>
+<body>
+<div class="app">
+ <header>
+  <div class="logo">WX</div>
+  <h1>WX AI</h1>
+  <p class="sub">YOUR PERSONAL AI ASSISTANT</p>
+ </header>
+ <div class="orb" id="orb"><div>WX</div></div>
+ <h2 id="status">Salom! Hello! Привет!</h2>
+ <p id="message">Tilni tanlang va gaplashing.</p>
+ <div class="chips" id="chips">
+  <button data-l="uz" class="on">O'ZBEK</button>
+  <button data-l="ru">РУССКИЙ</button>
+  <button data-l="en">ENGLISH</button>
+ </div>
+ <button id="talk">🎙️ GAPIRISH</button>
+ <div class="row"><input id="txt" placeholder="Yoki shu yerga yozing..."><button id="send">➤</button></div>
+ <div class="chat" id="chat"></div>
+ <div class="foot">WX AI • PERSONAL ASSISTANT</div>
+</div>
+
+<script>
+/* ===== SOZLAMALAR ===== */
+var URL_API='https://text.pollinations.ai/openai'; // bepul, kalitsiz
+var MODEL='openai';
+var KEY='';  // kuchliroq model uchun: URL_API ni 'https://gen.pollinations.ai/v1/chat/completions' qiling va kalit yozing.
+             // DIQQAT: kalitni GitHub ga ochiq joylamang!
+
+var SYS="You are WX AI, a friendly personal voice assistant. Reply ONLY in the language of the user's last message: Uzbek, Russian or English. "+
+"Uzbek must be natural, fluent, grammatically correct modern Uzbek in Latin script (use o', g', sh, ch), never word-by-word translation, no unnecessary Russian words. "+
+"Russian must be natural and correct. English must be clear and natural. "+
+"Answers are spoken aloud, so keep them short (1-4 sentences) unless the user asks for detail. No markdown, no lists symbols, no emojis. "+
+"If asked who you are, say you are WX AI, a personal AI assistant.";
+
+var UI={
+ uz:{start:"🎙️ GAPIRISH",listen:"🎧 TINGLAYAPMAN...",stop:"⏹ TO'XTATISH",think:"O'ylayapman...",ph:"Yoki shu yerga yozing...",
+  mic:"Mikrofonga ruxsat yo'q. Sayt https orqali ochilgan bo'lishi va brauzerda mikrofon yoqilgan bo'lishi kerak.",
+  nolang:"Bu qurilma o'zbekcha ovozni tanimaydi. Pastdagi maydonga yozing.",nosp:"Ovoz eshitilmadi. Qayta urinib ko'ring.",
+  rate:"So'rovlar ko'p. Bir necha soniyadan keyin qayta urinib ko'ring.",net:"Aloqa xatosi. Internetni tekshiring.",hi:"Tilni tanlang va gaplashing."},
+ ru:{start:"🎙️ ГОВОРИТЬ",listen:"🎧 СЛУШАЮ...",stop:"⏹ СТОП",think:"Думаю...",ph:"Или напишите здесь...",
+  mic:"Нет доступа к микрофону. Откройте сайт по https и разрешите микрофон в браузере.",
+  nolang:"Это устройство не распознаёт речь на этом языке. Напишите в поле ниже.",nosp:"Голос не слышен. Попробуйте ещё раз.",
+  rate:"Слишком много запросов. Подождите несколько секунд.",net:"Ошибка сети. Проверьте интернет.",hi:"Выберите язык и говорите."},
+ en:{start:"🎙️ START TALKING",listen:"🎧 LISTENING...",stop:"⏹ STOP",think:"Thinking...",ph:"Or type here...",
+  mic:"Microphone is blocked. Open the site over https and allow the microphone in your browser.",
+  nolang:"This device can't recognize speech in this language. Type below instead.",nosp:"I didn't hear anything. Try again.",
+  rate:"Too many requests. Please wait a few seconds.",net:"Network error. Check your internet.",hi:"Choose a language and talk to me."}
+};
+var NAMES={uz:'Uzbek',ru:'Russian',en:'English'};
+var LANGS={uz:'uz-UZ',ru:'ru-RU',en:'en-US'};
+
+/* ===== ELEMENTLAR ===== */
+var $=function(i){return document.getElementById(i)};
+var talk=$('talk'),statusEl=$('status'),msgEl=$('message'),chat=$('chat'),orb=$('orb'),txt=$('txt');
+var cur='uz',mode='idle',hist=[],tk=0,rec=null,heard='',err='',voices=[];
+var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+var player=new Audio();
+var SIL="data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=";
+var unlocked=0;
+
+function loadV(){try{voices=speechSynthesis.getVoices()}catch(e){}}
+if('speechSynthesis' in window){loadV();speechSynthesis.onvoiceschanged=loadV}
+
+function unlock(){ // iPhone/Safari: ovozni birinchi bosishda "ochib" qo'yish kerak
+ if(unlocked)return;unlocked=1;
+ try{player.src=SIL;player.play().catch(function(){});
+ var u=new SpeechSynthesisUtterance('');u.volume=0;speechSynthesis.speak(u)}catch(e){}
+}
+
+function setMode(m){
+ mode=m;orb.className='orb '+(m=='idle'?'':m);
+ var u=UI[cur];
+ talk.textContent=m=='listen'?u.listen:(m=='speak'||m=='think')?u.stop:u.start;
+}
+
+/* ===== TIL CHIPLARI ===== */
+document.querySelectorAll('#chips button').forEach(function(b){
+ b.onclick=function(){
+  cur=b.getAttribute('data-l');
+  document.querySelectorAll('#chips button').forEach(function(x){x.classList.remove('on')});
+  b.classList.add('on');
+  txt.placeholder=UI[cur].ph;msgEl.textContent=UI[cur].hi;setMode(mode);
+ };
+});
+
+/* ===== TIL ANIQLASH (javob tili) ===== */
+function detect(t){
+ if(/[\u0400-\u04FF]/.test(t))return 'ru';
+ var s=t.toLowerCase().replace(/[‘’ʻʼ`´]/g,"'");
+ var w=s.match(/[a-z']+/g)||[];
+ var uz=["men","sen","siz","biz","bu","va","bilan","uchun","qanday","nima","salom","yaxshi","rahmat","bor","emas","ham","lekin","kerak","mumkin","ha","yo'q","menga","sizga","bo'ladi","iltimos","bugun","nega","qayerda","kim","haqida","ma'lumot","juda","endi","uni","shu","bir","degan","qilish","mening","sizning"];
+ var hit=0;w.forEach(function(x){if(uz.indexOf(x)>-1||/(o'|g')/.test(x))hit++});
+ return (hit>=1&&hit/Math.max(w.length,1)>=0.12)?'uz':'en';
+}
+
+/* ===== OVOZ CHIQARISH ===== */
+function split(t,n){
+ var s=t.match(/[^.!?…\n]+[.!?…]*/g)||[t],o=[],c='';
+ s.forEach(function(x){
+  x=x.trim();if(!x)return;
+  if(x.length>n&&c){o.push(c);c=''}
+  while(x.length>n){var k=x.lastIndexOf(' ',n);if(k<1)k=n;o.push(x.slice(0,k));x=x.slice(k).trim()}
+  if((c+' '+x).length>n){if(c)o.push(c);c=x}else c=(c+' '+x).trim();
+ });
+ if(c)o.push(c);return o;
+}
+function pickVoice(l){
+ var m=voices.filter(function(v){return v.lang.replace('_','-').toLowerCase().indexOf(l)==0});
+ return m[0]||null;
+}
+function stopSpeak(){
+ tk++;try{speechSynthesis.cancel()}catch(e){}
+ try{player.pause()}catch(e){}
+}
+function playG(parts,l){ // o'zbek ovozi qurilmada bo'lmasa
+ setMode('speak');var i=0,my=tk;
+ (function next(){
+  if(my!==tk)return;
+  if(i>=parts.length){setMode('idle');return}
+  player.onended=next;
+  player.onerror=function(){if(my===tk)setMode('idle')};
+  player.src='https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl='+l+'&q='+encodeURIComponent(parts[i++]);
+  player.play().catch(function(){if(my===tk)setMode('idle')});
+ })();
+}
+function speak(text,l){
+ stopSpeak();
+ var clean=text.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu,'').replace(/[*_#`>]/g,'').trim();
+ if(!clean){setMode('idle');return}
+ var parts=split(clean,l=='uz'?170:220),v=pickVoice(l);
+ if(!v&&l=='uz')return playG(parts,'uz');
+ setMode('speak');var i=0,my=tk;
+ (function next(){
+  if(my!==tk)return;
+  if(i>=parts.length){setMode('idle');return}
+  var u=new SpeechSynthesisUtterance(parts[i++]);
+  u.lang=v?v.lang:LANGS[l];if(v)u.voice=v;u.rate=1;
+  u.onend=next;u.onerror=next;
+  speechSynthesis.speak(u);
+ })();
+}
+
+/* ===== AI SO'ROVI ===== */
+async function call(useModel){
+ var body={messages:[{role:'system',content:SYS+" If the user's language is unclear, use "+NAMES[cur]+"."}].concat(hist.slice(-12)),temperature:0.7};
+ if(useModel&&MODEL)body.model=MODEL;
+ var h={'Content-Type':'application/json'};if(KEY)h.Authorization='Bearer '+KEY;
+ var c=new AbortController(),tm=setTimeout(function(){c.abort()},45000);
+ try{
+  var r=await fetch(URL_API,{method:'POST',headers:h,body:JSON.stringify(body),signal:c.signal});
+  var raw=await r.text();
+  if(r.status==402||r.status==429)throw new Error('RATE');
+  if(!r.ok)throw new Error('HTTP '+r.status);
+  var d;try{d=JSON.parse(raw)}catch(e){return raw}
+  return d.choices[0].message.content;
+ }finally{clearTimeout(tm)}
+}
+async function chatAPI(){
+ try{return await call(true)}
+ catch(e){if(e.message=='RATE')throw e;return await call(false)}
+}
+function addB(who,t){
+ chat.style.display='block';
+ var d=document.createElement('div');d.className='b '+who;d.textContent=t;
+ chat.appendChild(d);chat.scrollTop=chat.scrollHeight;
+}
+async function ask(q){
+ stopSpeak();addB('me',q);hist.push({role:'user',content:q});
+ setMode('think');statusEl.textContent=UI[cur].think;msgEl.textContent=q;
+ try{
+  var a=(await chatAPI()).replace(/\n{3,}/g,'\n\n').trim();
+  hist.push({role:'assistant',content:a});
+  addB('ai',a);statusEl.textContent='WX AI';msgEl.textContent=a;
+  speak(a,detect(a));
+ }catch(e){
+  hist.pop();setMode('idle');statusEl.textContent='WX AI';
+  msgEl.textContent=e.message=='RATE'?UI[cur].rate:UI[cur].net;
+ }
+}
+
+/* ===== MIKROFON ===== */
+function listen(){
+ var u=UI[cur];
+ if(!SR){statusEl.textContent='WX AI';msgEl.textContent=u.nolang;return}
+ heard='';err='';
+ rec=new SR();rec.lang=LANGS[cur];rec.interimResults=true;rec.continuous=false;
+ rec.onstart=function(){setMode('listen');statusEl.textContent='🎧';msgEl.textContent='...'};
+ rec.onresult=function(e){var t='';for(var i=0;i<e.results.length;i++)t+=e.results[i][0].transcript;heard=t;msgEl.textContent=t};
+ rec.onerror=function(e){err=e.error};
+ rec.onend=function(){
+  if(heard.trim()){ask(heard.trim());return}
+  setMode('idle');statusEl.textContent='WX AI';
+  msgEl.textContent=(err=='not-allowed'||err=='service-not-allowed')?u.mic:(err=='language-not-supported')?u.nolang:u.nosp;
+ };
+ try{rec.start()}catch(e){setMode('idle')}
+}
+
+/* ===== TUGMALAR ===== */
+talk.onclick=function(){
+ unlock();
+ if(mode=='listen'){try{rec.stop()}catch(e){}}
+ else if(mode=='speak'||mode=='think'){stopSpeak();setMode('idle')}
+ else listen();
+};
+function sendTxt(){
+ var q=txt.value.trim();if(!q)return;
+ unlock();txt.value='';ask(q);
+}
+$('send').onclick=sendTxt;
+txt.onkeydown=function(e){if(e.key=='Enter')sendTxt()};
+setMode('idle');
+</script>
+</body>
+</html>
