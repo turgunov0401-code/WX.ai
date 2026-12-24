@@ -1,313 +1,227 @@
 <!DOCTYPE html>
-<html lang="uz">
+<html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="referrer" content="no-referrer">
-<title>WX IELTS Coach</title>
-<style>
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-[hidden]{display:none!important}
-body{margin:0;min-height:100vh;background:radial-gradient(circle at 50% 20%,#0a2a55 0,#050810 62%);color:#fff;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;display:flex;justify-content:center}
-.app{width:100%;max-width:520px;padding:18px 16px 30px;text-align:center}
-.bar{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.ttl{font-weight:800;letter-spacing:3px;color:#19d3ff;font-size:17px}
-.sm{background:#0a1d3a;border:1px solid #1b4f8f;color:#8fb0d8;border-radius:30px;padding:9px 13px;font-size:13px;font-weight:700;text-decoration:none}
-.lbl{margin:14px 0 6px;font-size:12px;letter-spacing:2px;color:#6f8fb5;text-transform:uppercase}
-.chips{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
-.chips button{background:#0a1d3a;border:1px solid #1b4f8f;color:#8fb0d8;padding:9px 14px;border-radius:20px;font-weight:700;font-size:14px}
-.chips button.on{background:#19b6ff;color:#041224;border-color:#19b6ff}
-.btn{width:100%;border:0;border-radius:14px;padding:14px;font-size:16px;font-weight:800;margin-top:16px;color:#041224;background:#19b6ff}
-.orb{width:120px;height:120px;margin:18px auto 10px;border-radius:50%;background:radial-gradient(circle,#19b6ff 0,#0b4fa0 55%,#0a2a66 100%);box-shadow:0 0 50px #0a8fe0aa;display:flex;align-items:center;justify-content:center}
-.orb div{width:86px;height:86px;border-radius:50%;border:3px solid #8fe9ff;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:800;letter-spacing:2px}
-.orb.listen{animation:p 1s infinite;box-shadow:0 0 70px #19ff9acc}
-.orb.think{animation:p 1.6s infinite;box-shadow:0 0 70px #ffc619cc}
-.orb.speak{animation:p .7s infinite}
-@keyframes p{50%{transform:scale(1.08)}}
-#say{margin:8px 0 14px;font-size:19px;line-height:1.45;min-height:56px;color:#dff3ff}
-#talk{background:#0b3a72;border:2px solid #19d3ff;color:#fff;font-weight:800;font-size:17px;padding:15px 30px;border-radius:40px;box-shadow:0 0 25px #19d3ff77;width:100%;max-width:340px}
-.row{display:flex;gap:8px;margin:14px 0}
-.row input{flex:1;background:#08162d;border:1px solid #1b4f8f;color:#fff;border-radius:14px;padding:13px;font-size:16px;outline:none;width:100%}
-.row button{background:#19b6ff;border:0;color:#041224;font-size:20px;font-weight:800;border-radius:14px;width:54px}
-#log{text-align:left}
-.b{margin:8px 0;padding:10px 13px;border-radius:14px;font-size:15px;line-height:1.45;white-space:pre-wrap}
-.me{background:#0d3d78;margin-left:30px}
-.ai{background:#0a2447;margin-right:30px}
-.fb{margin:8px 0;padding:12px;border-radius:14px;background:#10231a;border:1px solid #1f6b45;font-size:14px;line-height:1.5}
-.fb>div{margin:7px 0}
-.bands{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-.bands b{background:#19b6ff;color:#041224;border-radius:10px;padding:3px 10px;font-size:16px}
-.bands span{background:#0a1d3a;border-radius:10px;padding:3px 9px;font-size:12px;color:#8fb0d8}
-.er{background:#1d1a10;border-radius:10px;padding:8px}
-.bt{background:#0e2438;border-radius:10px;padding:8px}
-.foot{margin-top:22px;font-size:11px;color:#46648d;line-height:1.5}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IELTS Word Sprint</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --card: #131b33;
+      --text: #eef2ff;
+      --muted: #9aa7d1;
+      --accent: #4f8cff;
+      --ok: #22c55e;
+      --bad: #ef4444;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #1a2650, var(--bg));
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .app {
+      width: 100%;
+      max-width: 460px;
+      background: var(--card);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.45);
+    }
+    .top {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 14px;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+    .bar {
+      height: 8px;
+      background: rgba(255,255,255,0.08);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 18px;
+    }
+    .bar > div {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, var(--accent), #7dd3fc);
+      transition: width 0.2s linear;
+    }
+    .tag {
+      display: inline-block;
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(79,140,255,0.18);
+      color: #b7d0ff;
+      margin-bottom: 10px;
+    }
+    h1 { font-size: 26px; margin: 4px 0 8px; }
+    .hint { color: var(--muted); font-size: 14px; margin: 0 0 18px; }
+    .options { display: grid; gap: 10px; }
+    button.opt {
+      width: 100%;
+      text-align: left;
+      padding: 14px 16px;
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,0.1);
+      background: rgba(255,255,255,0.04);
+      color: var(--text);
+      font-size: 15px;
+      cursor: pointer;
+      transition: transform 0.08s ease, background 0.15s ease;
+    }
+    button.opt:active { transform: scale(0.98); }
+    button.opt.ok { background: rgba(34,197,94,0.22); border-color: var(--ok); }
+    button.opt.bad { background: rgba(239,68,68,0.22); border-color: var(--bad); }
+    .feedback {
+      margin-top: 14px;
+      min-height: 44px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+    .primary {
+      width: 100%;
+      margin-top: 12px;
+      padding: 14px;
+      border: 0;
+      border-radius: 14px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+  </style>
 </head>
 <body>
-<div class="app" id="app" hidden>
- <div class="bar">
-  <a class="sm" href="index.html">← WX AI</a>
-  <div class="ttl">WX IELTS</div>
-  <button class="sm" id="left">…</button>
- </div>
+  <div class="app">
+    <div class="top">
+      <span>Score: <strong id="score">0</strong></span>
+      <span>Combo: <strong id="combo">0x</strong></span>
+      <span>Best: <strong id="best">0</strong></span>
+    </div>
+    <div class="bar"><div id="timerBar"></div></div>
+    <div id="game"></div>
+  </div>
 
- <div class="lbl">Qism</div>
- <div class="chips" id="modes">
-  <button data-v="p1" class="on">Part 1</button><button data-v="p2">Part 2</button><button data-v="p3">Part 3</button><button data-v="free">Erkin</button>
- </div>
- <div class="lbl">Imtihonchi xarakteri</div>
- <div class="chips" id="tones">
-  <button data-v="polite" class="on">😊 Odobli</button><button data-v="calm">😌 Sokin</button><button data-v="stern">😤 Jahldor</button>
- </div>
- <div class="lbl">Izoh tili</div>
- <div class="chips" id="exps">
-  <button data-v="uz" class="on">O'zbekcha</button><button data-v="en">English</button>
- </div>
+  <script>
+    const BANK = [
+      { word: "mitigate", mode: "Synonym", opts: ["reduce severity", "accelerate", "ignore", "complicate"], ans: 0, note: "IELTS Writing Task 2 da ko‘p ishlatiladi: kamaytirish, yumshatish." },
+      { word: "ubiquitous", mode: "Meaning", opts: ["present everywhere", "extremely rare", "temporary", "expensive"], ans: 0, note: "Hamma joyda uchraydigan, keng tarqalgan." },
+      { word: "exacerbate", mode: "Synonym", opts: ["worsen", "resolve", "measure", "summarize"], ans: 0, note: "Muammoni yanada og‘irlashtirmoq." },
+      { word: "pragmatic", mode: "Meaning", opts: ["practical", "dreamy", "strict", "ambiguous"], ans: 0, note: "Amaliy, real holatga mos." },
+      { word: "ambiguous", mode: "Meaning", opts: ["unclear / double meaning", "obvious", "accurate", "brief"], ans: 0, note: "Noaniq, ikki xil ma’noli." },
+      { word: "bolster", mode: "Synonym", opts: ["strengthen", "undermine", "delay", "replace"], ans: 0, note: "Qo‘llab-quvvatlamoq, mustahkamlamoq." },
+      { word: "frugal", mode: "Meaning", opts: ["economical", "wasteful", "generous", "luxurious"], ans: 0, note: "Tejamkor, ortiqcha xarajat qilmaydigan." },
+      { word: "detrimental", mode: "Synonym", opts: ["harmful", "beneficial", "neutral", "optional"], ans: 0, note: "Zararli, salbiy ta’sir ko‘rsatuvchi." },
+      { word: "corroborate", mode: "Meaning", opts: ["confirm evidence", "contradict", "invent", "hide"], ans: 0, note: "Dalil bilan tasdiqlamoq." },
+      { word: "ephemeral", mode: "Meaning", opts: ["short-lived", "permanent", "heavy", "loud"], ans: 0, note: "Qisqa umrli, o‘tkinchi." },
+      { word: "alleviate", mode: "Synonym", opts: ["relieve", "provoke", "prolong", "duplicate"], ans: 0, note: "Og‘riq yoki muammoni yengillashtirmoq." },
+      { word: "scarcity", mode: "Meaning", opts: ["shortage", "surplus", "stability", "variety"], ans: 0, note: "Tanqislik, yetishmovchilik." }
+    ];
 
- <button class="btn" id="start">▶ Boshlash</button>
+    const TIME_LIMIT = 6000;
+    let queue = [], idx = 0, score = 0, combo = 0, locked = false;
+    let best = Number(localStorage.getItem("ielts_sprint_best") || 0);
+    let startTime = 0, rafId = null;
 
- <div class="orb" id="orb"><div>WX</div></div>
- <p id="say">Qism va xarakterni tanlang, keyin "Boshlash" ni bosing.</p>
- <button id="talk">🎙️ JAVOB BERISH</button>
- <div class="row"><input id="txt" placeholder="Yoki javobingizni yozing..."><button id="send">➤</button></div>
- <div id="log"></div>
- <div class="foot">Band baholari taxminiy va rasmiy emas. Talaffuz baholanmaydi. Bu rasmiy IELTS mahsuloti emas va IELTS egalari bilan aloqasi yo'q.</div>
-</div>
+    const $ = id => document.getElementById(id);
+    const shuffle = arr => [...arr].sort(() => Math.random() - 0.5);
 
-<script type="module">
-import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import {getAuth,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    function updateHud() {
+      $("score").textContent = score;
+      $("combo").textContent = combo + "x";
+      $("best").textContent = best;
+    }
 
-/* ===== index.html dagi bilan bir xil qiymatlar ===== */
-const FB={
- apiKey:"FIREBASE_API_KEY",
- authDomain:"LOYIHA.firebaseapp.com",
- projectId:"LOYIHA-ID",
- appId:"FIREBASE_APP_ID"
-};
-const WORKER='https://wx-ai.SIZNING-NOM.workers.dev';
+    function startGame() {
+      queue = shuffle(BANK);
+      idx = 0; score = 0; combo = 0;
+      updateHud();
+      renderQuestion();
+    }
 
-const auth=getAuth(initializeApp(FB));
-const $=id=>document.getElementById(id);
-const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const sleep=s=>new Promise(r=>setTimeout(r,s*1000));
+    function startTimer() {
+      cancelAnimationFrame(rafId);
+      startTime = performance.now();
+      const tick = now => {
+        const left = Math.max(0, 1 - (now - startTime) / TIME_LIMIT);
+        $("timerBar").style.width = (left * 100) + "%";
+        if (left > 0 && !locked) {
+          rafId = requestAnimationFrame(tick);
+        } else if (!locked) {
+          answer(-1);
+        }
+      };
+      rafId = requestAnimationFrame(tick);
+    }
 
-let st={v:'p1',tone:'polite',exp:'uz'},hist=[],busy=false,started=false,mode='idle';
-let rec=null,heard='',err='',voices=[],tk=0,lastReq=0,LIM=30,unlocked=0;
-const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-const SIL="data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=";
-const player=new Audio();
+    function renderQuestion() {
+      if (idx >= queue.length) return renderEnd();
+      locked = false;
+      const item = queue[idx];
+      $("game").innerHTML = `
+        <span class="tag">${item.mode} • ${idx + 1}/${queue.length}</span>
+        <h1>${item.word}</h1>
+        <p class="hint">6 soniya ichida to‘g‘ri variantni tanlang</p>
+        <div class="options">
+          ${item.opts.map((o, i) => `<button class="opt" data-i="${i}">${o}</button>`).join("")}
+        </div>
+        <div class="feedback" id="fb"></div>
+      `;
+      document.querySelectorAll(".opt").forEach(btn =>
+        btn.addEventListener("click", () => answer(Number(btn.dataset.i)))
+      );
+      startTimer();
+    }
 
-/* ===== PROMPT ===== */
-function sys(){
- const T={
-  polite:"Polite: warm, encouraging, patient and friendly.",
-  calm:"Calm: composed, neutral, steady and professional, no emotion.",
-  stern:"Stern: impatient, blunt and strict. Short curt sentences. Openly unimpressed by mistakes, long pauses and vague answers; pushes the learner to answer faster. Never insult the learner personally and never use profanity."
- };
- const M={
-  p1:"Mode: IELTS Speaking Part 1. Ask one short everyday question at a time (home, study, work, hobbies, food, travel, daily routine). Stay on one topic for 4-5 questions, then change topic.",
-  p2:"Mode: IELTS Speaking Part 2. Give a cue card: 'Describe ...' plus 'You should say:' and 4 short bullet points. Tell the learner they have one minute to prepare, then should speak for 1-2 minutes. After their long answer, ask one short rounding-off question, then offer a new cue card.",
-  p3:"Mode: IELTS Speaking Part 3. Ask one abstract, analytical discussion question at a time on a theme; follow up on the learner's answers and push for reasons, examples and comparisons.",
-  free:"Mode: free practice. Chat naturally in English about anything the learner wants, like a friendly tutor, and keep the conversation going with a question."
- };
- const ex=st.exp=='uz'?'Uzbek (Latin script, natural and correct)':'simple English';
- return `You are WX IELTS Coach, an IELTS Speaking examiner and coach for an Uzbek-speaking learner. Speak English to the learner like a real examiner. ${M[st.v]} Personality: ${T[st.tone]}
-Answer ONLY with one valid JSON object, no markdown, no text outside it: {"say":"...","fb":null,"explain":""}.
-"say" = what you say aloud, English only, 1-3 sentences (the next question or the cue card), in your personality.
-"fb" = null if the learner has not answered yet; otherwise {"band":{"fc":n,"lr":n,"gra":n},"errors":[{"w":"the learner's exact words","c":"corrected version","why":"short reason in ${ex}"}],"better":"a more natural, higher-band version of their answer in English","tip":"one short practical tip in ${ex}"}.
-Band numbers are honest rough estimates from 0 to 9 in 0.5 steps for fluency and coherence, lexical resource and grammar, based only on the transcript (never judge pronunciation, never inflate). List at most 4 of the most important errors; errors may be an empty array.
-"explain" = empty string normally. If the learner asks a question (for example in Uzbek) or asks for an explanation, put a clear teaching answer in ${ex} here and keep "say" as a short English line that continues the practice.
-The learner's answers come from speech recognition or typing, so ignore punctuation and capitalization problems.`;
-}
-function parse(t){
- t=String(t).replace(/```json|```/g,'').trim();
- const a=t.indexOf('{'),b=t.lastIndexOf('}');
- try{const o=JSON.parse(t.slice(a,b+1));if(o&&o.say)return o}catch(e){}
- return {say:t,fb:null};
-}
+    function answer(choice) {
+      if (locked) return;
+      locked = true;
+      cancelAnimationFrame(rafId);
+      const item = queue[idx];
+      const buttons = [...document.querySelectorAll(".opt")];
+      buttons[item.ans].classList.add("ok");
 
-/* ===== TANLOVLAR ===== */
-function chips(id,key,reset){
- document.querySelectorAll('#'+id+' button').forEach(b=>{
-  b.onclick=()=>{
-   document.querySelectorAll('#'+id+' button').forEach(x=>x.classList.remove('on'));
-   b.classList.add('on');st[key]=b.getAttribute('data-v');
-   if(reset){stopSpeak();hist=[];started=false;$('log').innerHTML='';$('say').textContent='"Boshlash" ni bosing.';setMode('idle')}
-  };
- });
-}
-chips('modes','v',true);chips('tones','tone',false);chips('exps','exp',false);
+      if (choice === item.ans) {
+        combo += 1;
+        score += 10 + (combo - 1) * 5;
+        if (score > best) {
+          best = score;
+          localStorage.setItem("ielts_sprint_best", best);
+        }
+        $("fb").textContent = "To‘g‘ri! " + item.note;
+      } else {
+        if (choice >= 0) buttons[choice].classList.add("bad");
+        combo = 0;
+        $("fb").textContent = (choice < 0 ? "Vaqt tugadi. " : "Xato. ") + item.note;
+      }
+      updateHud();
+      idx += 1;
+      setTimeout(renderQuestion, 1150);
+    }
 
-/* ===== OVOZ ===== */
-function loadV(){try{voices=speechSynthesis.getVoices()}catch(e){}}
-if('speechSynthesis' in window){loadV();speechSynthesis.onvoiceschanged=loadV}
-function unlock(){
- if(unlocked)return;unlocked=1;
- try{player.src=SIL;player.play().catch(()=>{});
- const u=new SpeechSynthesisUtterance('');u.volume=0;speechSynthesis.speak(u)}catch(e){}
-}
-function setMode(m){
- mode=m;$('orb').className='orb '+(m=='idle'?'':m);
- $('talk').textContent=m=='listen'?(st.v=='p2'?'⏹ TUGATISH':'🎧 TINGLAYAPMAN...'):(m=='speak'||m=='think')?'⏹ TO\'XTATISH':'🎙️ JAVOB BERISH';
-}
-function pickVoice(l){return voices.filter(v=>v.lang.replace('_','-').toLowerCase().indexOf(l)==0)[0]||null}
-function stopSpeak(){tk++;try{speechSynthesis.cancel()}catch(e){}}
-function split(t,n){
- const s=t.match(/[^.!?…\n]+[.!?…]*/g)||[t],o=[];let c='';
- s.forEach(x=>{
-  x=x.trim();if(!x)return;
-  if(x.length>n&&c){o.push(c);c=''}
-  while(x.length>n){let k=x.lastIndexOf(' ',n);if(k<1)k=n;o.push(x.slice(0,k));x=x.slice(k).trim()}
-  if((c+' '+x).length>n){if(c)o.push(c);c=x}else c=(c+' '+x).trim();
- });
- if(c)o.push(c);return o;
-}
-function speak(t){
- stopSpeak();
- const clean=t.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu,'').replace(/[*_#`>]/g,'').trim();
- if(!clean){setMode('idle');return}
- const v=pickVoice('en-gb')||pickVoice('en'),parts=split(clean,220),my=tk;let i=0;
- setMode('speak');
- (function next(){
-  if(my!==tk)return;
-  if(i>=parts.length){setMode('idle');return}
-  const u=new SpeechSynthesisUtterance(parts[i++]);
-  u.lang=v?v.lang:'en-GB';if(v)u.voice=v;
-  u.rate=st.tone=='stern'?1.1:st.tone=='calm'?0.95:1;
-  u.pitch=st.tone=='stern'?0.85:1;
-  u.onend=next;u.onerror=next;
-  speechSynthesis.speak(u);
- })();
-}
+    function renderEnd() {
+      $("timerBar").style.width = "0%";
+      $("game").innerHTML = `
+        <span class="tag">Sprint yakunlandi</span>
+        <h1>Natija: ${score} ball</h1>
+        <p class="hint">Eng yuqori rekordingiz: ${best} ball. Xohlasangiz, yana 50 ta IELTS so‘z qo‘shib kengaytirishimiz mumkin.</p>
+        <button class="primary" id="restart">Qayta boshlash</button>
+      `;
+      $("restart").addEventListener("click", startGame);
+    }
 
-/* ===== SERVER ===== */
-async function api(path,opt){
- const t=await auth.currentUser.getIdToken();
- opt=opt||{};opt.headers=Object.assign({'Authorization':'Bearer '+t},opt.headers||{});
- return fetch(WORKER+path,opt);
-}
-function setLeft(n,l){if(l)LIM=l;$('left').textContent=n+'/'+LIM}
-async function call(){
- const body={messages:[{role:'system',content:sys()}].concat(hist.slice(-10)),temperature:0.7};
- const c=new AbortController(),tm=setTimeout(()=>c.abort(),60000);
- try{
-  const r=await api('/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:c.signal});
-  const raw=await r.text();
-  const left=r.headers.get('X-Left');if(left!==null)setLeft(left);
-  if(r.status==401){location.replace('index.html');throw new Error('AUTH')}
-  if(r.status==429){
-   let d0={};try{d0=JSON.parse(raw)}catch(e){}
-   if(d0.error=='daily_limit')throw new Error('DAILY');
-   const er=new Error('RATE');er.wait=parseInt(r.headers.get('Retry-After'))||6;throw er;
-  }
-  if(!r.ok)throw new Error('HTTP '+r.status);
-  return JSON.parse(raw).choices[0].message.content;
- }finally{clearTimeout(tm)}
-}
-async function chatAPI(){
- let wait=0;
- for(let i=0;i<3;i++){
-  const gap=Date.now()-lastReq;if(gap<2500)await sleep((2500-gap)/1000);
-  lastReq=Date.now();
-  try{return await call()}
-  catch(e){
-   if(e.message!=='RATE'){if(i==0&&String(e.message).indexOf('HTTP')==0)continue;throw e}
-   wait=Math.max(wait,e.wait||6);
-   if(i<2){$('say').textContent='Band, biroz kutaman...';await sleep(Math.min(wait,12))}
-  }
- }
- throw new Error('RATE');
-}
-
-/* ===== SUHBAT ===== */
-function addMsg(who,t){
- const d=document.createElement('div');d.className='b '+who;d.textContent=t;
- $('log').appendChild(d);d.scrollIntoView({behavior:'smooth',block:'nearest'});
-}
-function card(o){
- const f=o.fb,x=[];
- if(f&&f.band){
-  const b=f.band,a=Math.round(((+b.fc+ +b.lr+ +b.gra)/3)*2)/2;
-  x.push('<div class="bands"><b>≈ '+esc(a)+'</b><span>Fluency '+esc(b.fc)+'</span><span>Lexical '+esc(b.lr)+'</span><span>Grammar '+esc(b.gra)+'</span></div>');
- }
- if(f&&Array.isArray(f.errors)){
-  if(!f.errors.length)x.push('<div>✅ Katta xato topilmadi.</div>');
-  f.errors.slice(0,5).forEach(e=>x.push('<div class="er">❌ '+esc(e.w)+'<br>✅ <b>'+esc(e.c)+'</b><br><i>'+esc(e.why)+'</i></div>'));
- }
- if(f&&f.better)x.push('<div class="bt">✨ <b>Yaxshiroq variant:</b><br>'+esc(f.better)+'</div>');
- if(f&&f.tip)x.push('<div>💡 '+esc(f.tip)+'</div>');
- if(o.explain)x.push('<div>📘 '+esc(o.explain)+'</div>');
- if(!x.length)return;
- const d=document.createElement('div');d.className='fb';d.innerHTML=x.join('');
- $('log').appendChild(d);d.scrollIntoView({behavior:'smooth',block:'nearest'});
-}
-async function turn(text,hidden){
- if(busy)return;busy=true;stopSpeak();
- if(!hidden)addMsg('me',text);
- hist.push({role:'user',content:text});
- setMode('think');$('say').textContent='O\'ylayapman...';
- try{
-  const raw=await chatAPI();
-  hist.push({role:'assistant',content:raw});
-  const o=parse(raw);
-  card(o);addMsg('ai',o.say);$('say').textContent=o.say;speak(o.say);
- }catch(e){
-  hist.pop();setMode('idle');
-  const m=e.message;
-  $('say').textContent=m=='DAILY'?'Bugungi limit tugadi. Ertaga qayta keling.':m=='RATE'?'So\'rovlar ko\'p. Bir necha soniyadan keyin urinib ko\'ring.':'Aloqa xatosi. Internetni tekshiring.';
- }
- busy=false;
-}
-
-/* ===== MIKROFON ===== */
-function listen(){
- if(!SR){$('say').textContent='Bu brauzer ovozni tanimaydi. Javobni pastga yozing.';return}
- heard='';err='';
- rec=new SR();rec.lang='en-US';rec.interimResults=true;rec.continuous=(st.v=='p2');
- rec.onstart=()=>{setMode('listen');$('say').textContent='🎧 ...'};
- rec.onresult=e=>{let t='';for(let i=0;i<e.results.length;i++)t+=e.results[i][0].transcript;heard=t;$('say').textContent=t};
- rec.onerror=e=>{err=e.error};
- rec.onend=()=>{
-  setMode('idle');
-  if(heard.trim()){turn(heard.trim());return}
-  $('say').textContent=(err=='not-allowed'||err=='service-not-allowed')?'Mikrofonga ruxsat yo\'q. Sayt https da va brauzerda mikrofon yoqilgan bo\'lsin.':'Ovoz eshitilmadi. Qayta urinib ko\'ring yoki yozing.';
- };
- try{rec.start()}catch(e){setMode('idle')}
-}
-function needStart(){
- if(started)return false;
- $('say').textContent='Avval "Boshlash" ni bosing.';return true;
-}
-$('start').onclick=()=>{
- unlock();stopSpeak();hist=[];$('log').innerHTML='';started=true;
- turn('Begin now.',true);
-};
-$('talk').onclick=()=>{
- unlock();
- if(mode=='listen'){try{rec.stop()}catch(e){}}
- else if(mode=='speak'||mode=='think'){stopSpeak();setMode('idle')}
- else if(!needStart())listen();
-};
-function sendTxt(){
- const q=$('txt').value.trim();if(!q)return;
- unlock();if(needStart())return;
- $('txt').value='';turn(q);
-}
-$('send').onclick=sendTxt;
-$('txt').onkeydown=e=>{if(e.key=='Enter')sendTxt()};
-
-/* ===== KIRISH TEKSHIRUVI ===== */
-onAuthStateChanged(auth,async u=>{
- if(!u){location.replace('index.html');return}
- try{
-  const r=await api('/me');if(!r.ok)throw 0;
-  const d=await r.json();
-  if(!d.profile){location.replace('index.html');return}
-  setLeft(d.left,d.limit);
- }catch(e){$('say').textContent='Server bilan aloqa yo\'q. Keyinroq urinib ko\'ring.'}
- $('app').hidden=false;setMode('idle');
-});
-</script>
+    startGame();
+  </script>
 </body>
 </html>
